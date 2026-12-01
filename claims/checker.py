@@ -21,7 +21,11 @@ def run(history: pd.DataFrame, to_check: pd.DataFrame, payers: dict, state: dict
     `payers` maps payer_id to its ordered rule entries (registry.load_payers).
     A claim whose payer has no rules yet gets pred_status "no_rules" (skip it when
     reporting) but still updates state, so later claims see it.
+    Raises ValueError if a claim_id is in both history and to_check.
     """
+    both = set(history["claim_id"]) & set(to_check["claim_id"])
+    if both:
+        raise ValueError(f"claim_id in both history and to-check: {sorted(both)[:10]}")
     claims = pd.concat([history.assign(source="history"),
                         to_check.assign(source="check")], ignore_index=True)
     claims = claims.sort_values(["submitted_date", "claim_id"], kind="stable")

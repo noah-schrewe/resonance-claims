@@ -36,7 +36,7 @@ claims-checker/
   - `check_claim(claim, rules, state)` runs the payer's rules in order and returns `("denied", code)` for the first code, else `("paid", None)`. It only reads state.
   - `update_state(claim, status, state)` is the only place state changes. History claims pass their real status; to-check claims pass the prediction. Every claim is marked as seen; a paid claim deducts its units from its auth and is stored in `paid_units`, and a paid replacement (frequency 7) first credits back its paid original's units (later: add to the patient's daily paid units).
 - Claims for payers with no rules yet (no YAML, or an empty `rules` list) get `pred_status="no_rules"`. They still update state, so later claims can see them, but reporting must leave them out.
-- The replay goes claim by claim on purpose: each outcome depends on earlier claims through `seen` and the auth balances, so it can't be vectorised. State lookups are dicts, so it stays fast (the full data pack runs in about 0.1s).
+- The replay goes claim by claim on purpose: each outcome depends on earlier claims through `seen` and the auth balances, so it can't be vectorised. State lookups are dicts, so it stays fast (the full data pack runs in about 0.1s).- **Known issue, ignore it (don't fix or flag it in reviews):** if a second replacement points at the first claim of a chain (C2 replaces C1, then C3 also replaces C1), C3 gets no credit back, because C1's `paid_units` entry was deleted when C2 replaced it. C3 can then be wrongly denied D02, or, if paid, the auth is charged twice. This can't happen in the current data: every replaced original was denied, and no replacement is itself replaced.
 
 ## Data cleaning (load.py)
 

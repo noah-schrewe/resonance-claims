@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from claims.checker import check_claim, run
 from tests.test_rules import make_claim, make_state
@@ -95,3 +96,8 @@ def test_run_empty_has_result_columns():
     assert out.empty
     assert list(out.columns) == ["claim_id", "payer", "source", "pred_status", "pred_code",
                                  "actual_status", "actual_code"]
+
+
+def test_run_claim_in_history_and_to_check_raises():
+    with pytest.raises(ValueError, match="both history and to-check"):
+        run(frame(make_claim(status="paid")), frame(make_claim()), PAYERS, make_state())
