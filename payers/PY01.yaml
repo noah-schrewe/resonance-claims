@@ -1,0 +1,13 @@
+# payers/PY01.yaml
+payer_id: PY01
+aliases: [Northwind Health Plan, NORTHWIND HP]
+rules:
+  - duplicate
+  - auth_required
+  - auth_valid
+  - timely_filing: {days: [[2026-01-01, 30], [2026-08-01, 45]]}
+  - evv_required
+  - evv_units: {rounding: eight_minute}
+  - auth_balance
+agency_overrides: {}
+

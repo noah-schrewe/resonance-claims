@@ -1,58 +1,69 @@
-# CLAUDE.md
+# Claims checker
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+A Python tool that predicts whether a home care claim will be paid or denied, and the one denial code the payer will report. It runs on the synthetic data pack in `data/` (see `data/README.md`). The output is `out/predictions.csv` with columns `claim_id,status,denial_code`.
 
-## What this project is
+Build Northwind (PY01) first. Harbor (PY02) and Summit (PY03) come later and should need mostly new YAML, not new code.
 
-A claims-adjudication predictor for a synthetic home-care billing dataset (Exchange4Health). For each claim in `claims_to_check.csv`, predict whether the payer will pay or deny it and, if denied, the single denial code it will report. The expected deliverable is `predictions.csv` with columns `claim_id,status,denial_code`.
+## Structure
 
-The project is at a very early stage: `text.py` is a stub, and there are no tests or package layout yet.
-
-## Environment
-
-```bash
-source .venv/bin/activate          # Python 3.12; pandas, pydantic, pyyaml, pytest, anthropic installed
-pytest                              # run all tests
-pytest path/to/test_file.py::test_name   # run a single test
+```
+claims-checker/
+  main.py              # python main.py validate | check [--payer PY01]
+  data/                # the data pack, read-only
+  payers/
+    PY01.yaml          # payer aliases + ordered rule list with settings
+  claims/
+    load.py            # read and clean the CSVs, build state lookups
+    registry.py        # RULES dict, @rule decorator, ROUNDING table, in_force(), load_payer()
+    rules.py           # shared rule library, one function per rule
+    checker.py         # replay claims in submitted order, run each payer's rules
+    report.py          # match rate vs history, predictions.csv
+  tests/
+    test_rules.py      # edge cases per rule
+    payers/PY01.csv    # a few claims with expected codes
+  out/                 # generated output
 ```
 
-`.env` (gitignored) holds secrets such as the Anthropic API key.
+## How it works
 
-## Data locations
+- **Rules** live in `rules.py`. Each has the signature `rule(claim, settings, state) -> str | None` and returns a denial code (e.g. `"D03"`) or `None`. Each registers itself with `@rule("name")`. Rules are general and driven by settings; no payer-specific logic in code.
+- **Payer YAML** lists which rules a payer uses, with settings, in order. The list order is the payer's precedence: the checker stops at the first rule that returns a code. A rule with no settings is a bare name; one with settings is a dict. Optional `agency_overrides` add rules for specific agencies.
+- **Dated settings** are lists of `[start_date, value]`. Rules read every setting through `in_force(value, day)`, which returns the value in force on that day (plain values pass through).
+- **`load_payer`** returns aliases and an ordered list of `(rule_name, settings)`, and raises an error at load time for any unknown rule or rounding name.
+- **`checker.py`** merges `claims_history.csv` and `claims_to_check.csv`, sorts by `submitted_date` then `claim_id`, and runs each claim through its payer's rules. History claims use their real outcome; to-check claims use the prediction. After each claim, mark it as seen and, if paid, deduct its units from the authorization (and later add to the patient's daily paid units).
+- Claims for payers with no YAML yet are skipped.
 
-- Input data lives **outside this repo**, in `../Resonance - graduate preparation data/`:
-  - `claims_history.csv`: about 3,800 adjudicated claims with `status`, `paid_amount`, `denial_code` and `remark`. Use it to check rules and to infer which code wins when several rules break.
-  - `claims_to_check.csv`: about 550 claims to predict. Same columns, without the outcome columns.
-  - `authorizations.csv`: `auth_id, patient_id, payer_id, service_code, start_date, end_date, units_authorized`.
-  - `evv_visits.csv`: one row per visit, with `clock_in`/`clock_out` datetimes and `verification_status` (`verified` / `manual_edit_pending` / `rejected`).
-  - `README.md`, `billing_basics.md`, `denial_codes.md`: the task brief and domain rules.
-- `payers/` (in this repo, gitignored) holds each payer's provider manual extract and dated bulletins. **Bulletins override the manual from their effective date**, so rules depend on the date of service.
+## Data cleaning (load.py)
 
-## Domain model
+- Payer names come in several spellings; map them to PY01/PY02/PY03 using each payer's `aliases`.
+- Dates come as `YYYY-MM-DD` or `MM/DD/YYYY`; parse both to pandas `Timestamp` (`datetime64`); YAML dates are converted to `pd.Timestamp` by `load_payer`.
+- Strip whitespace from service codes; strip and uppercase modifiers.
+- Drop exact duplicate rows in `claims_history.csv` (export duplicates, not D05 duplicates).
+- EVV: only `verified` visits count. A visit belongs to its clock-in date. Sum minutes per patient, service and day.
 
-These rules are spread across several docs. Check each one against `claims_history.csv` before relying on it.
+## Northwind rules (Phase 1), in order
 
-- **1 unit = 15 minutes.** `billed_amount` = units × the rate per service code. Service codes: T1019 (personal care), T1005 (respite), S5125 (attendant care).
-- **EVV:** only `verified` visits count. A visit belongs to its **clock-in date**, even if it runs past midnight. Same-day visits for the same patient and service are **summed** before converting to units. The minutes-to-units rounding rule differs by payer.
-- **Authorizations:** the auth must match the patient, service and payer, and cover the date of service. Paid claims draw units down **in submitted_date order**, so remaining balance is stateful. Simulate claims sequentially (history first, then the claims to check) rather than evaluating each claim on its own.
-- **Duplicates:** a frequency-code `1` claim with the same patient, service, date of service and payer as any earlier claim is a duplicate, even if the earlier claim was denied. Corrected claims (frequency `7`, with `original_claim_id`) are never duplicates.
-- **One code per claim:** when several rules break, the payer reports only one. The precedence order is not documented, so derive it empirically from the history.
-- There is no "today". Judge timeliness by `submitted_date − date_of_service`.
+| Rule | Code | Check |
+|---|---|---|
+| `duplicate` | D05 | Frequency 1 claim with same patient, service, date of service and payer as an earlier claim |
+| `auth_required` | D07 | No auth number |
+| `auth_valid` | D08 | Auth unknown, wrong patient/service/payer, or date of service outside its dates |
+| `timely_filing` | D03 | Submitted more than N days after date of service (30, or 45 from 1 Aug 2026) |
+| `evv_required` | D01 | No verified EVV visit that day |
+| `evv_units` | D09 | Units above verified minutes converted with the payer's rounding (`eight_minute` for PY01) |
+| `auth_balance` | D02 | Units above what is left on the auth |
 
-### Payer differences (from `payers/`)
+This order is a first guess; tune it from the validate mismatches.
 
-| | PY01 Northwind | PY02 Harbor | PY03 Summit |
-|---|---|---|---|
-| Rounding | 8-minute rule (remainder ≥ 8 min → +1 unit) | Full 15-min units only | Full 15-min units only |
-| Timely filing | 30 days; 45 days for DOS ≥ 2026-08-01 | None | 60 days |
-| Modifier | n/a | T1019 needs U2; from DOS 2026-09-01, Sat/Sun T1019 needs U3 | n/a |
-| Daily max | n/a | 32 units/day per member across all services (paid total) | n/a |
-| Other | | | "Contract-specific" rules may exist (likely D10). Infer from history by agency |
+## Commands
 
-The denial codes D01–D10 and D99 are defined in `denial_codes.md`.
+- `python main.py validate` — run on history, print match rate (status and code) overall and per payer, a predicted-vs-actual code table, and write `out/mismatches.csv`.
+- `python main.py check` — write `out/predictions.csv`.
+- `pytest` — run tests.
 
-## Data-quality gotchas
+## Conventions
 
-The exports are deliberately inconsistent. Normalise the data before applying any rules:
-- Date columns mix `YYYY-MM-DD` and `MM/DD/YYYY`, even within one column.
-- Expect inconsistent naming and formatting in other fields too (payer IDs, modifiers, blanks). Check the value counts first.
+- Keep it simple: pandas, PyYAML, pytest. No classes unless needed.
+- Rules must not depend on each other; shared data goes in `state`.
+- No AI calls in the checker. AI (explanations, drafting payer YAML) is a later, separate step.
+- Keep the API key in an environment variable, never in code.
