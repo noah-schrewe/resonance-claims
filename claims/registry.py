@@ -61,7 +61,11 @@ def load_payer(path) -> list[tuple[str, dict]]:
     A missing or empty `rules` key gives [] (payer not built yet). Raises
     ValueError for an unknown rule or rounding name.
     """
-    cfg = yaml.safe_load(Path(path).read_text()) or {}
+    return _rule_entries(path, yaml.safe_load(Path(path).read_text()) or {})
+
+
+def _rule_entries(path, cfg) -> list[tuple[str, dict]]:
+    """Ordered rule entries from a parsed payer YAML; `path` is only used in error messages."""
     entries = []
     for item in cfg.get("rules") or []:
         if isinstance(item, str):
@@ -78,15 +82,32 @@ def load_payer(path) -> list[tuple[str, dict]]:
     return entries
 
 
+def _payer_configs(payers_dir) -> dict[str, tuple[Path, dict]]:
+    """Map each payer_id to (path, parsed YAML) from payers/*.yaml, read once each.
+
+    Files are read in sorted name order; if two files share a payer_id, only the
+    first is used and the later ones are ignored.
+    """
+    configs = {}
+    for path in sorted(Path(payers_dir).glob("*.yaml")):
+        cfg = yaml.safe_load(path.read_text()) or {}
+        configs.setdefault(cfg["payer_id"], (path, cfg))
+    return configs
+
+
 def load_aliases(payers_dir) -> dict[str, str]:
     """Map every payer spelling (stripped, upper-cased) to its payer_id, from payers/*.yaml."""
     aliases = {}
-    for path in sorted(Path(payers_dir).glob("*.yaml")):
-        cfg = yaml.safe_load(path.read_text()) or {}
-        payer_id = cfg["payer_id"]
+    for payer_id, (_, cfg) in _payer_configs(payers_dir).items():
         for name in [payer_id, *(cfg.get("aliases") or [])]:
             key = str(name).strip().upper()
             if aliases.get(key, payer_id) != payer_id:
                 raise ValueError(f"Alias {name!r} maps to both {aliases[key]} and {payer_id}")
             aliases[key] = payer_id
     return aliases
+
+
+def load_payers(payers_dir) -> dict[str, list[tuple[str, dict]]]:
+    """Map each payer_id to its ordered rule entries, from payers/*.yaml (first file per payer_id)."""
+    return {payer_id: _rule_entries(path, cfg)
+            for payer_id, (path, cfg) in _payer_configs(payers_dir).items()}

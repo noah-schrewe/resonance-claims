@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from claims.registry import RULES, in_force, load_aliases, load_payer, rule
+from claims.registry import RULES, in_force, load_aliases, load_payer, load_payers, rule
 
 PAYERS_DIR = Path(__file__).resolve().parents[1] / "payers"
 
@@ -104,3 +104,10 @@ def test_conflicting_alias_raises(tmp_path):
     (tmp_path / "B.yaml").write_text("payer_id: PY02\naliases: [same name]\n")
     with pytest.raises(ValueError, match="maps to both"):
         load_aliases(tmp_path)
+
+
+def test_duplicate_payer_id_uses_first_yaml(tmp_path):
+    (tmp_path / "A.yaml").write_text("payer_id: PY01\naliases: [First]\nrules: [duplicate]\n")
+    (tmp_path / "B.yaml").write_text("payer_id: PY01\naliases: [Second]\nrules: [auth_required]\n")
+    assert load_payers(tmp_path) == {"PY01": [("duplicate", {})]}
+    assert load_aliases(tmp_path) == {"PY01": "PY01", "FIRST": "PY01"}

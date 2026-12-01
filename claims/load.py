@@ -126,7 +126,7 @@ def build_state(data: dict[str, pd.DataFrame]) -> dict:
     """Build the lookups rules read, from the load_all() dict.
 
     seen, auth_remaining and paid_units start fresh; the checker updates them
-    with checker.record() as it replays claims in submitted order.
+    with checker.update_state() as it replays claims in submitted order.
     paid_units maps a paid claim_id to (auth_id, units) so a paid replacement
     (frequency 7) can credit back its original's units instead of counting twice.
     """
@@ -146,7 +146,3 @@ def build_state(data: dict[str, pd.DataFrame]) -> dict:
         "evv_minutes": evv_minutes,
         "paid_units": {},
     }
-
-
-
-print()

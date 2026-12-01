@@ -14,12 +14,13 @@ claims-checker/
     PY01.yaml          # payer aliases + ordered rule list with settings
   claims/
     load.py            # read and clean the CSVs, build state lookups
-    registry.py        # RULES dict, @rule decorator, ROUNDING table, in_force(), load_payer()
+    registry.py        # RULES dict, @rule decorator, ROUNDING table, in_force(), load_payer(), load_payers()
     rules.py           # shared rule library, one function per rule
-    checker.py         # replay claims in submitted order, run each payer's rules
+    checker.py         # run() replays claims in order; check_claim() predicts; update_state() updates state
     report.py          # match rate vs history, predictions.csv
   tests/
-    test_rules.py      # edge cases per rule
+    test_rules.py      # edge cases per rule, update_state
+    test_checker.py    # check_claim and run (ordering, duplicates, replacements, no_rules)
     payers/PY01.csv    # a few claims with expected codes
   out/                 # generated output
 ```
@@ -27,11 +28,15 @@ claims-checker/
 ## How it works
 
 - **Rules** live in `rules.py`. Each has the signature `rule(claim, settings, state) -> str | None` and returns a denial code (e.g. `"D03"`) or `None`. Each registers itself with `@rule("name")`. Rules are general and driven by settings; no payer-specific logic in code.
-- **Payer YAML** lists which rules a payer uses, with settings, in order. The list order is the payer's precedence: the checker stops at the first rule that returns a code. A rule with no settings is a bare name; one with settings is a dict. Optional `agency_overrides` add rules for specific agencies.
+- **Payer YAML** lists which rules a payer uses, with settings, in order. The list order is the payer's precedence: the checker stops at the first rule that returns a code. A rule with no settings is a bare name; one with settings is a dict.
 - **Dated settings** are lists of `[start_date, value]`. Rules read every setting through `in_force(value, day)`, which returns the value in force on that day (plain values pass through).
-- **`load_payer`** returns aliases and an ordered list of `(rule_name, settings)`, and raises an error at load time for any unknown rule or rounding name.
-- **`checker.py`** merges `claims_history.csv` and `claims_to_check.csv`, sorts by `submitted_date` then `claim_id`, and runs each claim through its payer's rules. History claims use their real outcome; to-check claims use the prediction. After each claim, mark it as seen and, if paid, deduct its units from the authorization (and later add to the patient's daily paid units).
-- Claims for payers with no YAML yet are skipped.
+- **`load_payer`** returns a payer's ordered list of `(rule_name, settings)` and raises an error at load time for any unknown rule or rounding name. **`load_payers`** maps every `payer_id` in `payers/` to that list (the input `run` takes); if two files share a `payer_id`, only the first in file-name order is used (by `load_aliases` too); **`load_aliases`** maps payer spellings to `payer_id`.
+- **`checker.py`** has three functions, each with one job:
+  - `run(history, to_check, payers, state)` merges the two claim sets, sorts by `submitted_date` then `claim_id`, replays each claim (as a dict) and returns one result row per claim: `claim_id, payer, source, pred_status, pred_code, actual_status, actual_code`.
+  - `check_claim(claim, rules, state)` runs the payer's rules in order and returns `("denied", code)` for the first code, else `("paid", None)`. It only reads state.
+  - `update_state(claim, status, state)` is the only place state changes. History claims pass their real status; to-check claims pass the prediction. Every claim is marked as seen; a paid claim deducts its units from its auth and is stored in `paid_units`, and a paid replacement (frequency 7) first credits back its paid original's units (later: add to the patient's daily paid units).
+- Claims for payers with no rules yet (no YAML, or an empty `rules` list) get `pred_status="no_rules"`. They still update state, so later claims can see them, but reporting must leave them out.
+- The replay goes claim by claim on purpose: each outcome depends on earlier claims through `seen` and the auth balances, so it can't be vectorised. State lookups are dicts, so it stays fast (the full data pack runs in about 0.1s).
 
 ## Data cleaning (load.py)
 
@@ -59,7 +64,7 @@ This order is a first guess; tune it from the validate mismatches.
 
 - `python main.py validate` — run on history, print match rate (status and code) overall and per payer, a predicted-vs-actual code table, and write `out/mismatches.csv`.
 - `python main.py check` — write `out/predictions.csv`.
-- `pytest` — run tests.
+- `.venv/bin/pytest` — run tests (pytest lives in the project venv).
 
 ## Conventions
 

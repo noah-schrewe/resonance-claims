@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from claims import rules  # noqa: F401  (registers the rules)
-from claims.checker import record
+from claims.checker import update_state
 from claims.registry import RULES, load_payer
 
 PAYERS_DIR = Path(__file__).resolve().parents[1] / "payers"
@@ -131,21 +131,21 @@ def test_auth_balance_replacement_credits_paid_original():
     assert run("auth_balance", replacement, other_auth) == "D02"
 
 
-# checker.record
-def test_record_paid_and_replacement():
+# checker.update_state
+def test_update_state_paid_and_replacement():
     state = make_state()
     original = make_claim(claim_id="C0", units=8)
-    record(original, paid=True, state=state)
+    update_state(original, "paid", state)
     assert state["auth_remaining"]["A1"] == 2
     assert ("PT1", "T1019", T("2026-09-10"), "PY01") in state["seen"]
     replacement = make_claim(claim_id="C2", units=8, frequency_code=7, original_claim_id="C0")
-    record(replacement, paid=True, state=state)
+    update_state(replacement, "paid", state)
     assert state["auth_remaining"]["A1"] == 2  # original's 8 given back, replacement's 8 taken
     assert state["paid_units"] == {"C2": ("A1", 8)}
 
 
-def test_record_denied_only_marks_seen():
+def test_update_state_denied_only_marks_seen():
     state = make_state()
-    record(make_claim(), paid=False, state=state)
+    update_state(make_claim(), "denied", state)
     assert state["auth_remaining"]["A1"] == 10 and state["paid_units"] == {}
     assert len(state["seen"]) == 1
