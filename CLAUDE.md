@@ -1,6 +1,6 @@
 # Claims checker
 
-A Python tool that predicts whether a home care claim will be paid or denied, and the one denial code the payer will report. It runs on the synthetic data pack in `data/` (see `data/README.md`). The output is `out/predictions.csv` with columns `claim_id,status,denial_code`.
+A Python tool that predicts whether a home care claim will be paid or denied, and the one denial code the payer will report. It runs on the synthetic data pack in `data/` (see `data/README.md`). The output is `out/predictions.csv`: the to-check claims in the history layout, with `status`, `paid_amount`, `denial_code` and `remark` filled in (`report.write_predictions`).
 
 Build Northwind (PY01) first. Harbor (PY02) and Summit (PY03) come later and should need mostly new YAML, not new code.
 

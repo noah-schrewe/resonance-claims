@@ -26,21 +26,24 @@ def _missing(v) -> bool:
 def _evv_key(claim):
     return (claim["patient_id"], claim["service_code"], claim["date_of_service"])
 
+@rule("evv_required")
+def evv_required(claim, settings, state):
+    """D01: no verified EVV time for the patient, service and date of service."""
+    return None if state["evv_minutes"].get(_evv_key(claim), 0) > 0 else "D01"
 
-@rule("duplicate")
-def duplicate(claim, settings, state):
-    """D05: a new claim (frequency 1) repeating an earlier claim's patient, service, date and payer."""
-    key = (claim["patient_id"], claim["service_code"], claim["date_of_service"], claim["payer"])
-    if claim["frequency_code"] == 1 and key in state["seen"]:
-        return "D05"
-    return None
-
+@rule("evv_units")
+def evv_units(claim, settings, state):
+    """D09: units billed above the verified EVV minutes, converted with the payer's rounding."""
+    minutes = state["evv_minutes"].get(_evv_key(claim), 0)
+    if minutes <= 0:
+        return None
+    rounding = ROUNDING[in_force(settings["rounding"], claim["date_of_service"])]
+    return "D09" if claim["units"] > rounding(minutes) else None
 
 @rule("auth_required")
 def auth_required(claim, settings, state):
     """D07: no prior authorization number."""
     return "D07" if _missing(claim["auth_id"]) else None
-
 
 @rule("auth_valid")
 def auth_valid(claim, settings, state):
@@ -58,33 +61,6 @@ def auth_valid(claim, settings, state):
         return "D08"
     return None
 
-
-@rule("timely_filing")
-def timely_filing(claim, settings, state):
-    """D03: submitted more than `days` days after the date of service."""
-    dos = claim["date_of_service"]
-    limit = in_force(settings["days"], dos)
-    if (claim["submitted_date"] - dos).days > limit:
-        return "D03"
-    return None
-
-
-@rule("evv_required")
-def evv_required(claim, settings, state):
-    """D01: no verified EVV time for the patient, service and date of service."""
-    return None if state["evv_minutes"].get(_evv_key(claim), 0) > 0 else "D01"
-
-
-@rule("evv_units")
-def evv_units(claim, settings, state):
-    """D09: units billed above the verified EVV minutes, converted with the payer's rounding."""
-    minutes = state["evv_minutes"].get(_evv_key(claim), 0)
-    if minutes <= 0:
-        return None
-    rounding = ROUNDING[in_force(settings["rounding"], claim["date_of_service"])]
-    return "D09" if claim["units"] > rounding(minutes) else None
-
-
 @rule("auth_balance")
 def auth_balance(claim, settings, state):
     """D02: units billed above what is left on the authorization."""
@@ -96,6 +72,23 @@ def auth_balance(claim, settings, state):
     if credit and credit[0] == auth_id:
         available += credit[1]
     return "D02" if claim["units"] > available else None
+
+@rule("timely_filing")
+def timely_filing(claim, settings, state):
+    """D03: submitted more than `days` days after the date of service."""
+    dos = claim["date_of_service"]
+    limit = in_force(settings["days"], dos)
+    if (claim["submitted_date"] - dos).days > limit:
+        return "D03"
+    return None
+
+@rule("duplicate")
+def duplicate(claim, settings, state):
+    """D05: a new claim (frequency 1) repeating an earlier claim's patient, service, date and payer."""
+    key = (claim["patient_id"], claim["service_code"], claim["date_of_service"], claim["payer"])
+    if claim["frequency_code"] == 1 and key in state["seen"]:
+        return "D05"
+    return None
 
 
 def replaced_paid_units(claim, state):
