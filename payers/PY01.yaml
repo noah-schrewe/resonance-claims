@@ -5,7 +5,7 @@ rules:
   - duplicate
   - auth_required
   - auth_valid
-  - timely_filing: {days: [[2026-01-01, 30], [2026-08-01, 45]]}
+  - timely_filing: {days: [[null, 30], [2026-08-01, 45]]}  # null = no start date
   - evv_required
   - evv_units: {rounding: eight_minute}
   - auth_balance

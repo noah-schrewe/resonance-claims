@@ -65,6 +65,7 @@ def _dedupe(df: pd.DataFrame, id_col: str) -> pd.DataFrame:
 def _normalise_claims(df: pd.DataFrame, payers_dir: Path | None = None) -> pd.DataFrame:
     df = df.copy()
     df["payer"] = normalise_payer(df["payer"], load_aliases(payers_dir or PAYERS_DIR))
+    df["patient_id"] = clean_code(df["patient_id"])
     df["service_code"] = clean_code(df["service_code"], upper=True)
     df["modifier"] = clean_code(df["modifier"], upper=True)
     for col in OPTIONAL_CLAIM_COLS:
@@ -93,6 +94,8 @@ def load_claims_to_check(data_dir: Path | None = None, payers_dir: Path | None =
 def load_authorizations(data_dir: Path | None = None, payers_dir: Path | None = None) -> pd.DataFrame:
     df = _read("authorizations", data_dir)
     df["payer_id"] = normalise_payer(df["payer_id"], load_aliases(payers_dir or PAYERS_DIR))
+    df["auth_id"] = clean_code(df["auth_id"])
+    df["patient_id"] = clean_code(df["patient_id"])
     df["service_code"] = clean_code(df["service_code"], upper=True)
     df["start_date"] = parse_dates(df["start_date"])
     df["end_date"] = parse_dates(df["end_date"])
@@ -102,6 +105,7 @@ def load_authorizations(data_dir: Path | None = None, payers_dir: Path | None = 
 
 def load_evv(data_dir: Path | None = None) -> pd.DataFrame:
     df = _read("evv_visits", data_dir)
+    df["patient_id"] = clean_code(df["patient_id"])
     df["service_code"] = clean_code(df["service_code"], upper=True)
     df["clock_in"] = parse_datetimes(df["clock_in"])
     df["clock_out"] = parse_datetimes(df["clock_out"])
@@ -116,3 +120,33 @@ def load_all(data_dir: Path | None = None, payers_dir: Path | None = None) -> di
         "auths": load_authorizations(data_dir, payers_dir),
         "evv": load_evv(data_dir),
     }
+
+
+def build_state(data: dict[str, pd.DataFrame]) -> dict:
+    """Build the lookups rules read, from the load_all() dict.
+
+    seen, auth_remaining and paid_units start fresh; the checker updates them
+    with checker.record() as it replays claims in submitted order.
+    paid_units maps a paid claim_id to (auth_id, units) so a paid replacement
+    (frequency 7) can credit back its original's units instead of counting twice.
+    """
+    auths = data["auths"].set_index("auth_id")
+    evv = data["evv"]
+    evv = evv[evv["verification_status"] == "verified"]
+    minutes = (evv["clock_out"] - evv["clock_in"]).dt.total_seconds() // 60
+    evv_minutes = (
+        minutes.groupby([evv["patient_id"], evv["service_code"], evv["clock_in"].dt.normalize()])
+        .sum().astype(int).to_dict()
+    )
+    return {
+        "seen": set(),
+        "auths": auths[["patient_id", "payer_id", "service_code", "start_date", "end_date"]]
+        .to_dict("index"),
+        "auth_remaining": auths["units_authorized"].to_dict(),
+        "evv_minutes": evv_minutes,
+        "paid_units": {},
+    }
+
+
+
+print()

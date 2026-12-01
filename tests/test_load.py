@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from claims.load import clean_code, load_all, normalise_payer, parse_dates
+from claims.load import build_state, clean_code, load_all, normalise_payer, parse_dates
 
 
 @pytest.fixture(scope="module")
@@ -51,3 +51,28 @@ def test_unknown_payer_raises():
 def test_clean_code():
     assert clean_code(pd.Series([" u2 "]), upper=True).iloc[0] == "U2"
     assert pd.isna(clean_code(pd.Series(["  "])).iloc[0])
+
+
+def test_build_state():
+    ts = pd.Timestamp
+    evv = pd.DataFrame({
+        "patient_id": ["PT1", "PT1", "PT1", "PT1"],
+        "service_code": ["T1019"] * 4,
+        "clock_in": [ts("2026-09-10 08:00"), ts("2026-09-10 14:00"),
+                     ts("2026-09-10 23:30"), ts("2026-09-10 16:00")],
+        "clock_out": [ts("2026-09-10 09:00"), ts("2026-09-10 14:20"),
+                      ts("2026-09-11 00:40"), ts("2026-09-10 18:00")],
+        "verification_status": ["verified", "verified", "verified", "manual_edit_pending"],
+    })
+    auths = pd.DataFrame({
+        "auth_id": ["A1"], "patient_id": ["PT1"], "payer_id": ["PY01"], "service_code": ["T1019"],
+        "start_date": [ts("2026-09-01")], "end_date": [ts("2026-11-30")], "units_authorized": [40],
+    })
+    state = build_state({"evv": evv, "auths": auths})
+    # two same-day visits (60 + 20) plus one crossing midnight (70), counted on its clock-in day;
+    # the unverified visit is ignored
+    assert state["evv_minutes"] == {("PT1", "T1019", ts("2026-09-10")): 150}
+    assert state["auths"]["A1"] == {"patient_id": "PT1", "payer_id": "PY01", "service_code": "T1019",
+                                    "start_date": ts("2026-09-01"), "end_date": ts("2026-11-30")}
+    assert state["auth_remaining"] == {"A1": 40}
+    assert state["seen"] == set() and state["paid_units"] == {}

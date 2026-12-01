@@ -47,6 +47,35 @@ def test_in_force_with_loaded_schedule(tmp_path, dummy_rules):
     assert in_force(7, pd.Timestamp("2026-08-01")) == 7
 
 
+def test_in_force_open_start_and_early_dates(tmp_path, dummy_rules):
+    p = write(tmp_path, "payer_id: PYX\nrules:\n  - r_dated: {days: [[2026-08-01, 45], [null, 30]]}\n")
+    days = load_payer(p)[0][1]["days"]
+    assert days == [[None, 30], [pd.Timestamp("2026-08-01"), 45]]
+    assert in_force(days, pd.Timestamp("2020-01-01")) == 30
+    assert in_force(days, pd.Timestamp("2026-08-01")) == 45
+
+
+def test_in_force_before_first_start_uses_earliest():
+    days = [[pd.Timestamp("2026-01-01"), 30], [pd.Timestamp("2026-08-01"), 45]]
+    assert in_force(days, pd.Timestamp("2025-01-01")) == 30
+
+
+def test_two_open_starts_raise(tmp_path, dummy_rules):
+    with pytest.raises(ValueError, match="without a start date"):
+        load_payer(write(tmp_path, "payer_id: PYX\nrules:\n  - r_dated: {days: [[null, 30], [null, 45]]}\n"))
+
+
+def test_dated_rounding_loads(tmp_path, dummy_rules):
+    p = write(tmp_path, "payer_id: PYX\nrules:\n  - r_round: {rounding: [[null, floor], [2026-09-01, eight_minute]]}\n")
+    rounding = load_payer(p)[0][1]["rounding"]
+    assert in_force(rounding, pd.Timestamp("2026-09-01")) == "eight_minute"
+
+
+def test_unknown_dated_rounding_raises(tmp_path, dummy_rules):
+    with pytest.raises(ValueError, match="unknown rounding 'eight_minutes'"):
+        load_payer(write(tmp_path, "payer_id: PYX\nrules:\n  - r_round: {rounding: [[null, floor], [2026-09-01, eight_minutes]]}\n"))
+
+
 def test_unknown_rule_raises(tmp_path):
     with pytest.raises(ValueError, match="unknown rule"):
         load_payer(write(tmp_path, "payer_id: PYX\nrules: [no_such_rule]\n"))
