@@ -1,3 +1,18 @@
-# payers/PY02.yaml (stub: aliases only, rules not built yet)
 payer_id: PY02
 aliases: [Harbor Medicaid Plan, Harbor Medicaid]
+# Sources: PY02_harbor_provider_manual.md, PY02_harbor_bulletin_2026-08.md
+# No timely_filing: Harbor applies no filing limit to in-state HCBS providers (no D03 in history).
+rules:
+  - duplicate
+  - auth_required
+  - auth_valid
+  # D04: T1019 must carry the right modifier.
+  # U2 on weekdays; from DOS 1 Sep 2026, Saturday/Sunday must be U3 instead (bulletin 2026-08).
+  - modifier: {service_code: T1019, weekday: U2, weekend: [[null, U2], [2026-09-01, U3]]}
+  - evv_required
+  - evv_units: {rounding: floor}  # only complete 15-minute units are billable
+  # D06: patient's paid units for the day, all services combined,
+  # plus this claim's units, above the max.
+  - daily_max: {units: 32}
+  - auth_balance
+agency_overrides: {}

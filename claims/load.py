@@ -128,7 +128,8 @@ def build_state(data: dict[str, pd.DataFrame]) -> dict:
     seen, auth_remaining and paid_units start fresh; the checker updates them
     with checker.update_state() as it replays claims in submitted order.
     paid_units maps a paid claim_id to (auth_id, units) so a paid replacement
-    (frequency 7) can credit back its original's units instead of counting twice.
+    (frequency 7) can credit back its original's units instead of counting twice;
+    daily_units/paid_days do the same for the patient's daily paid total.
     """
     auths = data["auths"].set_index("auth_id")
     evv = data["evv"]
@@ -145,4 +146,6 @@ def build_state(data: dict[str, pd.DataFrame]) -> dict:
         "auth_remaining": auths["units_authorized"].to_dict(),
         "evv_minutes": evv_minutes,
         "paid_units": {},
+        "daily_units": {},
+        "paid_days": {},
     }

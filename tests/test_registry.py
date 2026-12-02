@@ -86,8 +86,8 @@ def test_unknown_rounding_raises(tmp_path, dummy_rules):
         load_payer(write(tmp_path, "payer_id: PYX\nrules:\n  - r_round: {rounding: eight_minutes}\n"))
 
 
-def test_stub_payer_has_no_rules():
-    assert load_payer(PAYERS_DIR / "PY02.yaml") == []
+def test_stub_payer_has_no_rules(tmp_path):
+    assert load_payer(write(tmp_path, "payer_id: PYX\naliases: [X]\n")) == []
 
 
 def test_load_aliases_real_payers():

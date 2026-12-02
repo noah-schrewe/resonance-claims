@@ -1,0 +1,145 @@
+claim_id,payer,pred_status,pred_code,actual_status,actual_code,agency_id,patient_id,service_code,date_of_service,submitted_date,units,auth_id,modifier,frequency_code,original_claim_id,billed_amount,paid_amount,remark
+C011567,PY03,paid,,denied,D99,AG010,PT0212,T1005,2026-06-09,2026-06-11,16,AUTH12805,,1,,76.8,0.0,Under review - see payer correspondence
+C001044,PY01,paid,,denied,D99,AG006,PT0003,T1019,2026-06-09,2026-06-12,36,AUTH10022,,1,,219.6,0.0,Denied - contact payer
+C009404,PY02,denied,D07,denied,D09,AG003,PT0081,T1005,2026-06-09,2026-06-12,16,,,1,,76.8,0.0,Billed units exceed EVV verified duration
+C009944,PY01,paid,,denied,D99,AG004,PT0249,T1005,2026-06-03,2026-06-13,30,AUTH13291,,1,,144.0,0.0,Denied - contact payer
+C003214,PY01,denied,D07,denied,D09,AG011,PT0131,S5125,2026-06-12,2026-06-15,17,,,1,,91.8,0.0,Billed units exceed EVV verified duration
+C011726,PY01,denied,D08,denied,D01,AG011,PT0066,S5125,2026-06-03,2026-06-16,9,AUTH10854,,1,,48.6,0.0,EVV verification not found
+C001155,PY02,paid,,denied,D99,AG012,PT0288,S5125,2026-06-12,2026-06-20,32,AUTH13823,,1,,172.8,0.0,Denied - contact payer
+C011706,PY02,paid,,denied,D99,AG006,PT0059,S5125,2026-06-06,2026-06-21,20,AUTH10752,,1,,108.0,0.0,Under review - see payer correspondence
+C009004,PY01,denied,D07,denied,D09,AG009,PT0172,T1005,2026-06-12,2026-06-22,8,,,1,,38.4,0.0,Billed units exceed EVV verified duration
+C009183,PY03,paid,,denied,D99,AG008,PT0219,T1019,2026-06-07,2026-06-23,30,AUTH12911,U1,1,,183.0,0.0,Denied - contact payer
+C015574,PY01,paid,,denied,D99,AG008,PT0074,T1005,2026-06-12,2026-06-24,12,AUTH10941,,1,,57.6,0.0,Under review - see payer correspondence
+C013962,PY02,paid,,denied,D99,AG002,PT0055,T1005,2026-06-29,2026-07-02,12,AUTH10705,,1,,57.6,0.0,Denied - contact payer
+C008707,PY01,paid,,denied,D99,AG005,PT0231,T1019,2026-07-04,2026-07-05,16,AUTH13075,,1,,97.6,0.0,Under review - see payer correspondence
+C008100,PY03,denied,D10,denied,D99,AG012,PT0036,T1019,2026-07-01,2026-07-06,33,AUTH10447,U1,1,,201.3,0.0,Contract amendment 3: services must be billed in whole hours
+C012104,PY02,paid,,denied,D99,AG007,PT0283,S5125,2026-06-22,2026-07-06,7,AUTH13762,,1,,37.8,0.0,Under review - see payer correspondence
+C012294,PY01,paid,,denied,D99,AG007,PT0073,T1019,2026-07-07,2026-07-08,9,AUTH10929,,1,,54.9,0.0,Denied - contact payer
+C004603,PY02,paid,,denied,D99,AG011,PT0155,S5125,2026-06-12,2026-07-10,14,AUTH12025,,1,,75.6,0.0,Denied - contact payer
+C005350,PY01,denied,D07,denied,D01,AG004,PT0278,S5125,2026-07-06,2026-07-11,6,,,1,,32.4,0.0,No EVV record matched to this date of service
+C007272,PY01,paid,,denied,D99,AG006,PT0126,T1005,2026-07-09,2026-07-11,32,AUTH11631,,1,,153.6,0.0,Under review - see payer correspondence
+C008493,PY01,denied,D07,denied,D01,AG009,PT0022,T1019,2026-07-06,2026-07-15,16,,,1,,97.6,0.0,No EVV record matched to this date of service
+C011701,PY01,denied,D03,denied,D09,AG004,PT0249,T1005,2026-06-15,2026-07-16,30,AUTH13291,,1,,144.0,0.0,Billed units exceed EVV verified duration
+C004533,PY02,paid,,denied,D99,AG007,PT0280,T1019,2026-07-05,2026-07-18,24,AUTH13705,U2,1,,146.4,0.0,Denied - contact payer
+C017238,PY01,paid,,denied,D99,AG011,PT0131,T1019,2026-07-17,2026-07-18,36,AUTH11733,,1,,219.6,0.0,Denied - contact payer
+C011400,PY01,denied,D03,denied,D09,AG009,PT0065,S5125,2026-06-14,2026-07-21,32,AUTH10842,,1,,172.8,0.0,Billed units exceed EVV verified duration
+C021440,PY03,denied,D05,denied,D10,AG004,PT0113,T1005,2026-07-09,2026-07-21,18,AUTH11450,,1,,86.4,0.0,Units not billable per amendment 3 (hourly increments)
+C018067,PY03,denied,D10,denied,D99,AG011,PT0107,T1005,2026-07-04,2026-07-24,14,AUTH11357,,1,,67.2,0.0,Units not billable per amendment 3 (hourly increments)
+C000393,PY02,denied,D07,denied,D09,AG006,PT0059,S5125,2026-06-24,2026-07-25,28,,,1,,151.2,0.0,Billed units exceed EVV verified duration
+C001437,PY02,paid,,denied,D99,AG001,PT0238,S5125,2026-07-25,2026-07-29,28,AUTH13140,,1,,151.2,0.0,Under review - see payer correspondence
+C014376,PY03,paid,,denied,D99,AG001,PT0257,T1005,2026-06-22,2026-07-31,7,AUTH13407,,1,,33.6,0.0,Under review - see payer correspondence
+C018267,PY02,denied,D08,denied,D01,AG002,PT0214,T1019,2026-07-29,2026-08-03,36,AUTH12852,U2,1,,219.6,0.0,EVV verification not found
+C016814,PY01,denied,D08,denied,D09,AG007,PT0049,S5125,2026-08-03,2026-08-04,16,AUTH10637,,1,,86.4,0.0,Billed units exceed EVV verified duration
+C010386,PY02,denied,D04,denied,D09,AG003,PT0248,T1019,2026-07-21,2026-08-06,38,AUTH13281,U1,1,,231.8,0.0,Billed units exceed EVV verified duration
+C011929,PY01,denied,D03,denied,D09,AG011,PT0131,S5125,2026-06-28,2026-08-06,36,AUTH11721,,1,,194.4,0.0,Billed units exceed EVV verified duration
+C000913,PY01,denied,D08,denied,D09,AG006,PT0223,S5125,2026-07-30,2026-08-07,8,AUTH12965,,1,,43.2,0.0,Billed units exceed EVV verified duration
+C014034,PY01,paid,,denied,D99,AG010,PT0222,T1005,2026-08-01,2026-08-07,18,AUTH12951,,1,,86.4,0.0,Under review - see payer correspondence
+C016001,PY01,denied,D03,denied,D09,AG010,PT0026,T1019,2026-06-30,2026-08-08,31,AUTH10308,U1,1,,189.1,0.0,Billed units exceed EVV verified duration
+C005597,PY03,denied,D10,denied,D99,AG004,PT0237,T1019,2026-08-05,2026-08-10,10,AUTH13129,,1,,61.0,0.0,Contract amendment 3: services must be billed in whole hours
+C007313,PY01,denied,D08,denied,D09,AG011,PT0096,S5125,2026-08-03,2026-08-10,8,AUTH11233,,1,,43.2,0.0,Billed units exceed EVV verified duration
+C015565,PY01,paid,,denied,D99,AG007,PT0261,T1005,2026-07-29,2026-08-11,14,AUTH13456,,1,,67.2,0.0,Denied - contact payer
+C011222,PY03,denied,D10,denied,D99,AG007,PT0122,T1019,2026-08-03,2026-08-14,21,AUTH11583,,1,,128.1,0.0,Contract amendment 3: services must be billed in whole hours
+C017583,PY03,denied,D10,denied,D99,AG007,PT0142,S5125,2026-08-10,2026-08-15,7,AUTH11870,,1,,37.8,0.0,Contract amendment 3: services must be billed in whole hours
+C004856,PY01,denied,D03,denied,D01,AG006,PT0141,S5125,2026-07-13,2026-08-17,16,AUTH11855,,1,,86.4,0.0,No EVV record matched to this date of service
+C010850,PY03,paid,,denied,D99,AG002,PT0189,T1005,2026-08-02,2026-08-17,24,AUTH12527,,1,,115.2,0.0,Under review - see payer correspondence
+C003828,PY03,denied,D10,denied,D99,AG012,PT0229,S5125,2026-07-09,2026-08-18,6,AUTH13031,,1,,32.4,0.0,Units not billable per amendment 3 (hourly increments)
+C008436,PY03,paid,,denied,D99,AG007,PT0056,S5125,2026-08-12,2026-08-19,20,AUTH10721,,1,,108.0,0.0,Under review - see payer correspondence
+C011843,PY01,denied,D03,denied,D01,AG005,PT0269,T1019,2026-06-20,2026-08-19,6,AUTH13569,U1,1,,36.6,0.0,No EVV record matched to this date of service
+C006068,PY02,paid,,denied,D99,AG012,PT0159,T1019,2026-06-12,2026-08-20,20,AUTH12098,U2,1,,122.0,0.0,Under review - see payer correspondence
+C006470,PY01,paid,,denied,D99,AG003,PT0188,T1005,2026-08-04,2026-08-20,24,AUTH12509,,1,,115.2,0.0,Denied - contact payer
+C007278,PY03,denied,D10,denied,D99,AG012,PT0210,S5125,2026-07-12,2026-08-20,9,AUTH12792,,1,,48.6,0.0,Units not billable per amendment 3 (hourly increments)
+C003278,PY02,paid,,denied,D99,AG012,PT0176,T1005,2026-08-19,2026-08-22,30,AUTH12376,,1,,144.0,0.0,Denied - contact payer
+C011333,PY02,paid,,denied,D99,AG012,PT0028,T1005,2026-08-15,2026-08-22,28,AUTH10329,,1,,134.4,0.0,Denied - contact payer
+C013097,PY02,paid,,denied,D99,AG003,PT0083,T1005,2026-08-07,2026-08-22,24,AUTH11081,,1,,115.2,0.0,Denied - contact payer
+C017536,PY01,paid,,denied,D99,AG001,PT0135,S5125,2026-08-21,2026-08-22,8,AUTH11771,,1,,43.2,0.0,Denied - contact payer
+C016259,PY02,paid,,denied,D99,AG009,PT0090,S5125,2026-07-16,2026-08-25,30,AUTH11171,,1,,162.0,0.0,Under review - see payer correspondence
+C013127,PY02,denied,D07,denied,D01,AG004,PT0094,S5125,2026-08-06,2026-08-26,10,,,1,,54.0,0.0,No EVV record matched to this date of service
+C015249,PY01,denied,D08,denied,D09,AG008,PT0297,T1005,2026-08-13,2026-08-26,31,AUTH13939,,1,,148.8,0.0,Billed units exceed EVV verified duration
+C009348,PY01,paid,,denied,D99,AG009,PT0098,T1005,2026-08-12,2026-08-29,6,AUTH11241,,1,,28.8,0.0,Under review - see payer correspondence
+C015557,PY02,paid,,denied,D99,AG007,PT0211,T1005,2026-06-20,2026-08-29,24,AUTH12803,,1,,115.2,0.0,Under review - see payer correspondence
+C017950,PY01,paid,,denied,D99,AG001,PT0195,T1005,2026-08-25,2026-08-30,12,AUTH12615,,1,,57.6,0.0,Under review - see payer correspondence
+C007669,PY01,paid,,denied,D99,AG002,PT0147,S5125,2026-08-24,2026-08-31,32,AUTH11915,,1,,172.8,0.0,Denied - contact payer
+C001113,PY03,denied,D10,denied,D99,AG003,PT0149,S5125,2026-08-21,2026-09-02,25,AUTH11964,,1,,135.0,0.0,Contract amendment 3: services must be billed in whole hours
+C013152,PY03,denied,D03,denied,D02,AG004,PT0102,T1019,2026-06-21,2026-09-02,18,AUTH11277,,1,,109.8,0.0,Units exceed remaining authorization
+C015462,PY03,paid,,denied,D99,AG010,PT0298,T1005,2026-08-02,2026-09-04,8,AUTH13949,,1,,38.4,0.0,Under review - see payer correspondence
+C015890,PY03,denied,D03,denied,D09,AG012,PT0210,T1019,2026-06-17,2026-09-06,24,AUTH12789,U1,1,,146.4,0.0,Billed units exceed EVV verified duration
+C007388,PY02,denied,D04,denied,D01,AG003,PT0124,T1019,2026-08-13,2026-09-08,12,AUTH11604,U3,1,,73.2,0.0,EVV verification not found
+C007753,PY03,paid,,denied,D99,AG003,PT0277,S5125,2026-08-24,2026-09-08,20,AUTH13665,,1,,108.0,0.0,Denied - contact payer
+C005696,PY01,paid,,denied,D99,AG005,PT0031,T1019,2026-08-21,2026-09-09,32,AUTH10379,,1,,195.2,0.0,Under review - see payer correspondence
+C006198,PY03,denied,D10,denied,D99,AG012,PT0273,S5125,2026-09-06,2026-09-09,22,AUTH13617,,1,,118.8,0.0,Contract amendment 3: services must be billed in whole hours
+C006956,PY03,paid,,denied,D99,AG001,PT0078,T1005,2026-08-26,2026-09-10,12,AUTH11013,,1,,57.6,0.0,Denied - contact payer
+C000105,PY01,paid,,denied,D99,AG009,PT0207,T1019,2026-09-09,2026-09-13,6,AUTH12740,,1,,36.6,0.0,Denied - contact payer
+C013282,PY02,paid,,denied,D99,AG005,PT0039,S5125,2026-07-12,2026-09-13,7,AUTH10488,,1,,37.8,0.0,Denied - contact payer
+C010147,PY03,paid,,denied,D99,AG001,PT0257,T1005,2026-09-05,2026-09-14,16,AUTH13416,,1,,76.8,0.0,Denied - contact payer
+C014960,PY02,denied,D04,denied,D09,AG005,PT0236,T1019,2026-09-09,2026-09-14,32,AUTH13121,,1,,195.2,0.0,Billed units exceed EVV verified duration
+C008576,PY01,paid,,denied,D99,AG007,PT0153,T1019,2026-08-13,2026-09-15,6,AUTH12001,U1,1,,36.6,0.0,Denied - contact payer
+C018324,PY02,paid,,denied,D99,AG010,PT0199,T1019,2026-09-14,2026-09-16,9,AUTH12649,U2,1,,54.9,0.0,Denied - contact payer
+C002509,PY01,denied,D08,denied,D01,AG006,PT0017,T1005,2026-09-12,2026-09-18,20,AUTH10197,,1,,96.0,0.0,EVV verification not found
+C018168,PY02,paid,,denied,D99,AG001,PT0156,T1019,2026-08-29,2026-09-18,10,AUTH12052,U2,1,,61.0,0.0,Under review - see payer correspondence
+C009706,PY01,denied,D03,denied,D09,AG010,PT0222,T1005,2026-07-19,2026-09-19,28,AUTH12951,,1,,134.4,0.0,Billed units exceed EVV verified duration
+C012716,PY01,paid,,denied,D99,AG011,PT0164,S5125,2026-09-03,2026-09-19,16,AUTH12188,,1,,86.4,0.0,Denied - contact payer
+C000674,PY03,denied,D03,denied,D01,AG012,PT0200,T1019,2026-07-17,2026-09-20,9,AUTH12658,,1,,54.9,0.0,No EVV record matched to this date of service
+C015985,PY02,paid,,denied,D99,AG001,PT0238,S5125,2026-09-07,2026-09-22,7,AUTH13142,,1,,37.8,0.0,Under review - see payer correspondence
+C016172,PY01,denied,D03,denied,D02,AG012,PT0242,S5125,2026-08-02,2026-09-23,28,AUTH13206,,1,,151.2,0.0,Authorization exhausted
+C012041,PY03,paid,,denied,D99,AG010,PT0298,T1005,2026-09-09,2026-09-24,12,AUTH13956,,1,,57.6,0.0,Under review - see payer correspondence
+C000230,PY03,denied,D03,denied,D02,AG010,PT0298,T1019,2026-07-28,2026-09-28,20,AUTH13944,,1,,122.0,0.0,Units exceed remaining authorization
+C003070,PY03,denied,D03,denied,D02,AG004,PT0042,T1005,2026-06-21,2026-09-29,8,AUTH10512,,1,,38.4,0.0,Units exceed remaining authorization
+C007695,PY03,paid,,denied,D99,AG006,PT0151,S5125,2026-09-20,2026-09-29,16,AUTH11989,,1,,86.4,0.0,Under review - see payer correspondence
+C002910,PY03,denied,D10,denied,D99,AG005,PT0048,T1005,2026-09-13,2026-09-30,9,AUTH10624,,1,,43.2,0.0,Contract amendment 3: services must be billed in whole hours
+C000948,PY02,paid,,denied,D99,AG005,PT0160,S5125,2026-09-09,2026-10-02,32,AUTH12117,,1,,172.8,0.0,Under review - see payer correspondence
+C013944,PY01,denied,D03,denied,D01,AG008,PT0262,T1019,2026-08-03,2026-10-03,10,AUTH13473,U1,1,,61.0,0.0,No EVV record matched to this date of service
+C001094,PY02,paid,,denied,D99,AG004,PT0071,S5125,2026-07-23,2026-10-04,9,AUTH10908,,1,,48.6,0.0,Denied - contact payer
+C009919,PY02,paid,,denied,D99,AG012,PT0281,T1019,2026-09-27,2026-10-04,12,AUTH13741,U3,1,,73.2,0.0,Denied - contact payer
+C016586,PY01,denied,D03,denied,D02,AG007,PT0073,T1019,2026-06-19,2026-10-04,12,AUTH10929,,1,,73.2,0.0,Units exceed remaining authorization
+C018583,PY03,paid,,denied,D99,AG001,PT0168,T1005,2026-09-29,2026-10-05,8,AUTH12250,,1,,38.4,0.0,Under review - see payer correspondence
+C002729,PY01,paid,,denied,D99,AG007,PT0258,T1019,2026-09-26,2026-10-06,9,AUTH13421,,1,,54.9,0.0,Under review - see payer correspondence
+C018712,PY03,denied,D03,denied,D09,AG006,PT0175,S5125,2026-08-06,2026-10-06,12,AUTH12360,,1,,64.8,0.0,Billed units exceed EVV verified duration
+C008504,PY03,paid,,denied,D99,AG002,PT0024,T1005,2026-09-18,2026-10-08,16,AUTH10294,,1,,76.8,0.0,Denied - contact payer
+C013775,PY02,denied,D07,denied,D01,AG005,PT0296,S5125,2026-09-27,2026-10-08,30,,,1,,162.0,0.0,No EVV record matched to this date of service
+C014434,PY01,denied,D03,denied,D02,AG004,PT0087,T1005,2026-07-26,2026-10-08,12,AUTH11133,,1,,57.6,0.0,Units exceed remaining authorization
+C004607,PY02,paid,,denied,D99,AG008,PT0300,S5125,2026-09-05,2026-10-09,28,AUTH13984,,1,,151.2,0.0,Denied - contact payer
+C012372,PY02,denied,D02,paid,,AG003,PT0083,T1005,2026-09-30,2026-10-09,8,AUTH11084,,1,,38.4,38.4,
+C003418,PY03,paid,,denied,D99,AG001,PT0078,T1019,2026-08-27,2026-10-10,24,AUTH11006,,1,,146.4,0.0,Under review - see payer correspondence
+C006366,PY03,denied,D10,denied,D99,AG012,PT0273,S5125,2026-08-25,2026-10-11,18,AUTH13613,,1,,97.2,0.0,Contract amendment 3: services must be billed in whole hours
+C014587,PY02,denied,D04,denied,D01,AG010,PT0199,T1019,2026-09-07,2026-10-13,6,AUTH12649,U3,1,,36.6,0.0,EVV verification not found
+C006254,PY01,denied,D03,denied,D01,AG009,PT0045,T1005,2026-09-02,2026-10-19,24,AUTH10571,,1,,115.2,0.0,EVV verification not found
+C009371,PY01,denied,D03,denied,D09,AG002,PT0064,T1019,2026-08-01,2026-10-19,31,AUTH10814,,1,,189.1,0.0,Billed units exceed EVV verified duration
+C018821,PY01,denied,D08,denied,D09,AG004,PT0278,S5125,2026-10-01,2026-10-19,13,AUTH13682,,1,,70.2,0.0,Billed units exceed EVV verified duration
+C017512,PY03,denied,D03,denied,D09,AG008,PT0129,T1019,2026-08-11,2026-10-20,24,AUTH11686,,1,,146.4,0.0,Billed units exceed EVV verified duration
+C018128,PY01,paid,,denied,D99,AG009,PT0098,T1019,2026-10-11,2026-10-22,10,AUTH11254,U1,1,,61.0,0.0,Under review - see payer correspondence
+C018204,PY02,paid,,denied,D99,AG003,PT0092,T1019,2026-10-04,2026-10-22,30,AUTH11197,U3,1,,183.0,0.0,Denied - contact payer
+C003334,PY01,denied,D03,denied,D09,AG003,PT0136,T1005,2026-09-08,2026-10-24,18,AUTH11781,,1,,86.4,0.0,Billed units exceed EVV verified duration
+C011327,PY01,denied,D03,denied,D09,AG002,PT0121,T1005,2026-08-10,2026-10-25,8,AUTH11569,,1,,38.4,0.0,Billed units exceed EVV verified duration
+C004121,PY01,paid,,denied,D99,AG011,PT0295,T1019,2026-09-29,2026-10-26,16,AUTH13909,U1,1,,97.6,0.0,Denied - contact payer
+C013827,PY03,denied,D10,denied,D99,AG007,PT0046,S5125,2026-10-07,2026-10-27,9,AUTH10584,,1,,48.6,0.0,Units not billable per amendment 3 (hourly increments)
+C013491,PY01,paid,,denied,D99,AG008,PT0174,S5125,2026-10-19,2026-10-28,24,AUTH12342,,1,,129.6,0.0,Denied - contact payer
+C017552,PY02,paid,,denied,D99,AG008,PT0240,T1019,2026-10-09,2026-10-28,30,AUTH13172,U2,1,,183.0,0.0,Under review - see payer correspondence
+C002806,PY01,denied,D03,denied,D09,AG004,PT0290,T1019,2026-08-25,2026-10-29,9,AUTH13853,U1,1,,54.9,0.0,Billed units exceed EVV verified duration
+C016996,PY01,denied,D03,denied,D01,AG011,PT0131,S5125,2026-07-21,2026-10-29,8,AUTH11721,,1,,43.2,0.0,EVV verification not found
+C005113,PY01,paid,,denied,D99,AG003,PT0103,S5125,2026-09-18,2026-10-31,16,AUTH11289,,1,,86.4,0.0,Denied - contact payer
+C016517,PY01,denied,D03,denied,D01,AG010,PT0026,T1019,2026-08-29,2026-10-31,8,AUTH10308,U1,1,,48.8,0.0,No EVV record matched to this date of service
+C004852,PY01,denied,D03,denied,D09,AG007,PT0282,T1005,2026-08-29,2026-11-05,10,AUTH13750,,1,,48.0,0.0,Billed units exceed EVV verified duration
+C001440,PY01,denied,D03,denied,D01,AG012,PT0242,S5125,2026-09-16,2026-11-06,28,AUTH13208,,1,,151.2,0.0,No EVV record matched to this date of service
+C016176,PY01,denied,D03,denied,D09,AG010,PT0026,T1019,2026-07-23,2026-11-06,24,AUTH10308,,1,,146.4,0.0,Billed units exceed EVV verified duration
+C009782,PY01,denied,D08,denied,D01,AG003,PT0103,S5125,2026-09-03,2026-11-09,20,AUTH11282,,1,,108.0,0.0,No EVV record matched to this date of service
+C015711,PY01,denied,D03,denied,D01,AG007,PT0049,S5125,2026-08-07,2026-11-12,8,AUTH10630,,1,,43.2,0.0,No EVV record matched to this date of service
+C021464,PY01,denied,D05,denied,D03,AG009,PT0172,T1005,2026-08-16,2026-11-20,9,AUTH12314,,1,,43.2,0.0,Claim received after timely filing limit
+C010183,PY02,paid,,denied,D99,AG006,PT0170,S5125,2026-10-18,2026-11-21,12,AUTH12291,,1,,64.8,0.0,Under review - see payer correspondence
+C004906,PY01,denied,D03,denied,D02,AG008,PT0115,S5125,2026-09-22,2026-11-23,16,AUTH11478,,1,,86.4,0.0,Units exceed remaining authorization
+C014419,PY01,denied,D03,denied,D09,AG006,PT0003,T1019,2026-10-01,2026-11-28,19,AUTH10031,U1,1,,115.9,0.0,Billed units exceed EVV verified duration
+C006893,PY03,denied,D03,denied,D09,AG012,PT0051,S5125,2026-08-16,2026-12-03,24,AUTH10664,,1,,129.6,0.0,Billed units exceed EVV verified duration
+C000417,PY03,denied,D03,denied,D01,AG009,PT0161,T1005,2026-08-27,2026-12-04,16,AUTH12120,,1,,76.8,0.0,No EVV record matched to this date of service
+C011839,PY01,denied,D03,denied,D09,AG009,PT0172,T1005,2026-09-22,2026-12-04,13,AUTH12317,,1,,62.4,0.0,Billed units exceed EVV verified duration
+C008094,PY01,denied,D03,denied,D02,AG003,PT0265,S5125,2026-10-20,2026-12-05,14,AUTH13516,,1,,75.6,0.0,Authorization exhausted
+C018584,PY01,denied,D08,denied,D09,AG009,PT0271,T1019,2026-08-21,2026-12-06,11,AUTH13589,,1,,67.1,0.0,Billed units exceed EVV verified duration
+C003589,PY01,denied,D03,denied,D09,AG007,PT0073,T1019,2026-10-20,2026-12-08,16,AUTH10937,U1,1,,97.6,0.0,Billed units exceed EVV verified duration
+C008191,PY01,denied,D03,denied,D09,AG006,PT0232,T1019,2026-10-16,2026-12-11,9,AUTH13089,,1,,54.9,0.0,Billed units exceed EVV verified duration
+C011535,PY01,denied,D07,denied,D09,AG009,PT0045,T1005,2026-10-13,2026-12-16,9,,,1,,43.2,0.0,Billed units exceed EVV verified duration
+C013037,PY01,denied,D03,denied,D09,AG008,PT0297,T1005,2026-09-29,2026-12-21,28,AUTH13939,,1,,134.4,0.0,Billed units exceed EVV verified duration
+C018777,PY01,denied,D03,denied,D02,AG009,PT0256,T1005,2026-10-02,2026-12-21,24,AUTH13396,,1,,115.2,0.0,Authorization exhausted
+C007725,PY01,denied,D03,denied,D02,AG011,PT0295,T1019,2026-10-02,2026-12-25,20,AUTH13909,,1,,122.0,0.0,Authorization exhausted
+C021520,PY01,denied,D05,denied,D09,AG007,PT0073,T1019,2026-10-20,2026-12-30,16,AUTH10937,U1,1,,97.6,0.0,Billed units exceed EVV verified duration
+C008079,PY01,denied,D03,denied,D01,AG006,PT0017,T1005,2026-09-23,2027-01-01,32,AUTH10200,,1,,153.6,0.0,No EVV record matched to this date of service
+C001972,PY01,denied,D03,denied,D01,AG010,PT0027,T1005,2026-10-01,2027-01-06,16,AUTH10328,,1,,76.8,0.0,EVV verification not found
+C009232,PY03,denied,D03,denied,D02,AG012,PT0229,S5125,2026-10-20,2027-01-07,8,AUTH13034,,1,,43.2,0.0,Authorization exhausted
+C017944,PY01,denied,D03,denied,D09,AG002,PT0052,T1019,2026-10-09,2027-01-17,13,AUTH10680,U1,1,,79.3,0.0,Billed units exceed EVV verified duration

@@ -1,3 +1,17 @@
-# payers/PY03.yaml (stub: aliases only, rules not built yet)
 payer_id: PY03
 aliases: [Summit Care Partners, SUMMIT CARE]
+# Source: PY03_summit_provider_manual.md (section 9)
+rules:
+  - duplicate
+  - auth_required
+  - auth_valid
+  - timely_filing: {days: 60}
+  - evv_required
+  # D10: units must be a multiple of `multiple` (4 = whole hours).
+  # "Contract amendment 3" (manual 9.5 points to agency contracts; the amendment isn't in the pack).
+  # Inferred from history: from DOS 1 Jul 2026 no non-hourly PY03 claim is paid, for every
+  # agency with such claims (all but AG008, which has none), so it's set payer-wide here.
+  - unit_multiple: {multiple: [[null, 1], [2026-07-01, 4]]}
+  - evv_units: {rounding: floor}  # partial units are not billable
+  - auth_balance
+agency_overrides: {}

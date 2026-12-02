@@ -9,6 +9,8 @@ a denial code or None. `claim` is a cleaned claim row (pandas Series or dict).
     auth_remaining  auth_id -> units left
     paid_units      claim_id -> (auth_id, units) for paid claims
     evv_minutes     (patient_id, service_code, day) -> verified minutes
+    daily_units     (payer, patient_id, day) -> units paid that day, all services
+    paid_days       claim_id -> ((payer, patient_id, day), units) for paid claims
 
 A rule returns None for input that belongs to another rule (e.g. auth_valid
 ignores a missing auth number, which is auth_required's job), so every rule is
@@ -89,6 +91,44 @@ def duplicate(claim, settings, state):
     if claim["frequency_code"] == 1 and key in state["seen"]:
         return "D05"
     return None
+
+@rule("modifier")
+def modifier(claim, settings, state):
+    """D04: a `service_code` claim without the required modifier (`weekend` on Sat/Sun, else `weekday`)."""
+    if claim["service_code"] != settings["service_code"]:
+        return None
+    dos = claim["date_of_service"]
+    required = in_force(settings["weekend" if dos.weekday() >= 5 else "weekday"], dos)
+    return None if claim.get("modifier") == required else "D04"
+
+@rule("daily_max")
+def daily_max(claim, settings, state):
+    """D06: patient's units already paid that day (all services, this payer) plus this claim's above `units`."""
+    key = _day_key(claim)
+    paid = state["daily_units"].get(key, 0)
+    credit = replaced_paid_day(claim, state)
+    if credit and credit[0] == key:
+        paid -= credit[1]
+    limit = in_force(settings["units"], claim["date_of_service"])
+    return "D06" if paid + claim["units"] > limit else None
+
+@rule("unit_multiple")
+def unit_multiple(claim, settings, state):
+    """D10: units not a whole multiple of `multiple` (e.g. 4 = whole hours of 15-minute units)."""
+    multiple = in_force(settings["multiple"], claim["date_of_service"])
+    return "D10" if claim["units"] % multiple else None
+
+
+def _day_key(claim):
+    return (claim["payer"], claim["patient_id"], claim["date_of_service"])
+
+
+def replaced_paid_day(claim, state):
+    """((payer, patient_id, day), units) of the paid original a frequency-7 replacement supersedes, else None."""
+    original = claim.get("original_claim_id")
+    if claim["frequency_code"] != 7 or _missing(original):
+        return None
+    return state["paid_days"].get(original)
 
 
 def replaced_paid_units(claim, state):

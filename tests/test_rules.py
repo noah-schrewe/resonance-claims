@@ -30,6 +30,8 @@ def make_state(**kw):
         "auth_remaining": {"A1": 10},
         "evv_minutes": {("PT1", "T1019", T("2026-09-10")): 60},
         "paid_units": {},
+        "daily_units": {},
+        "paid_days": {},
     }
     state.update(kw)
     return state
@@ -142,10 +144,84 @@ def test_update_state_paid_and_replacement():
     update_state(replacement, "paid", state)
     assert state["auth_remaining"]["A1"] == 2  # original's 8 given back, replacement's 8 taken
     assert state["paid_units"] == {"C2": ("A1", 8)}
+    day = ("PY01", "PT1", T("2026-09-10"))
+    assert state["daily_units"] == {day: 8}  # original's 8 taken off, replacement's 8 added
+    assert state["paid_days"] == {"C2": (day, 8)}
+
+
+def test_update_state_daily_units_across_services_and_without_auth():
+    state = make_state()
+    update_state(make_claim(claim_id="C0", units=8), "paid", state)
+    update_state(make_claim(claim_id="C1", units=6, service_code="S5125", auth_id=None), "paid", state)
+    assert state["daily_units"] == {("PY01", "PT1", T("2026-09-10")): 14}
 
 
 def test_update_state_denied_only_marks_seen():
     state = make_state()
     update_state(make_claim(), "denied", state)
     assert state["auth_remaining"]["A1"] == 10 and state["paid_units"] == {}
+    assert state["daily_units"] == {} and state["paid_days"] == {}
     assert len(state["seen"]) == 1
+
+
+# PY02 / PY03 rules
+MODIFIER = {"service_code": "T1019", "weekday": "U2",
+            "weekend": [[None, "U2"], [T("2026-09-01"), "U3"]]}
+
+
+@pytest.mark.parametrize("dos, mod, expected", [
+    ("2026-09-10", "U2", None),    # Thursday
+    ("2026-09-10", "U3", "D04"),
+    ("2026-09-10", None, "D04"),
+    ("2026-09-12", "U3", None),    # Saturday, after 1 Sep
+    ("2026-09-13", "U2", "D04"),   # Sunday, after 1 Sep
+    ("2026-08-29", "U2", None),    # Saturday, before 1 Sep: still U2
+    ("2026-08-29", "U3", "D04"),
+])
+def test_modifier(dos, mod, expected):
+    claim = make_claim(date_of_service=T(dos), modifier=mod)
+    assert run("modifier", claim, settings=MODIFIER) == expected
+
+
+def test_modifier_ignores_other_services():
+    claim = make_claim(service_code="S5125", modifier=None)
+    assert run("modifier", claim, settings=MODIFIER) is None
+
+
+@pytest.mark.parametrize("paid, units, expected", [(0, 32, None), (0, 33, "D06"),
+                                                   (24, 8, None), (24, 9, "D06")])
+def test_daily_max(paid, units, expected):
+    state = make_state(daily_units={("PY01", "PT1", T("2026-09-10")): paid})
+    assert run("daily_max", make_claim(units=units), state, {"units": 32}) == expected
+
+
+def test_daily_max_other_payer_or_day_not_counted():
+    state = make_state(daily_units={("PY02", "PT1", T("2026-09-10")): 30,
+                                    ("PY01", "PT1", T("2026-09-11")): 30})
+    assert run("daily_max", make_claim(units=8), state, {"units": 32}) is None
+
+
+def test_daily_max_replacement_credits_paid_original():
+    day = ("PY01", "PT1", T("2026-09-10"))
+    state = make_state(daily_units={day: 30}, paid_days={"C0": (day, 10)})
+    replacement = make_claim(units=12, frequency_code=7, original_claim_id="C0")
+    assert run("daily_max", replacement, state, {"units": 32}) is None   # 30 - 10 + 12
+    assert run("daily_max", make_claim(units=12, original_claim_id="C0"), state,
+               {"units": 32}) == "D06"                                    # freq 1: no credit
+
+
+MULTIPLE = {"multiple": [[None, 1], [T("2026-07-01"), 4]]}
+
+
+@pytest.mark.parametrize("dos, units, expected", [
+    ("2026-06-30", 6, None), ("2026-07-01", 6, "D10"),
+    ("2026-07-01", 8, None), ("2026-09-10", 0, None),
+])
+def test_unit_multiple(dos, units, expected):
+    claim = make_claim(date_of_service=T(dos), units=units)
+    assert run("unit_multiple", claim, settings=MULTIPLE) == expected
+
+
+@pytest.mark.parametrize("payer", ["PY02", "PY03"])
+def test_new_payers_load(payer):
+    assert load_payer(PAYERS_DIR / f"{payer}.yaml")

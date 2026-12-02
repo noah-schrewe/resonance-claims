@@ -9,7 +9,7 @@ History claims update state with their real outcome; to-check claims with the pr
 import pandas as pd
 
 from claims.registry import RULES
-from claims.rules import _missing, replaced_paid_units  # also registers every rule
+from claims.rules import _day_key, _missing, replaced_paid_day, replaced_paid_units  # also registers every rule
 
 RESULT_COLUMNS = ["claim_id", "payer", "source", "pred_status", "pred_code",
                   "actual_status", "actual_code"]
@@ -64,11 +64,21 @@ def update_state(claim, status: str, state: dict) -> None:
 
     Every claim is marked as seen. A paid claim takes its units off its auth; a paid
     replacement (frequency 7) first gives back the units its paid original used.
+    A paid claim also adds its units to the patient's daily paid total (daily_units),
+    and a paid replacement first takes its paid original's units off that total.
     """
     state["seen"].add((claim["patient_id"], claim["service_code"],
                        claim["date_of_service"], claim["payer"]))
     if status != "paid":
         return
+    day_credit = replaced_paid_day(claim, state)
+    if day_credit:
+        key, units = day_credit
+        state["daily_units"][key] -= units
+        del state["paid_days"][claim["original_claim_id"]]
+    key = _day_key(claim)
+    state["daily_units"][key] = state["daily_units"].get(key, 0) + claim["units"]
+    state["paid_days"][claim["claim_id"]] = (key, claim["units"])
     credit = replaced_paid_units(claim, state)
     if credit:
         auth_id, units = credit
