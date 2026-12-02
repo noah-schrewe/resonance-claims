@@ -1,0 +1,22 @@
+payer_id: PY02
+aliases: [Harbor Medicaid Plan, Harbor]
+# Drafted by Claude (claude-sonnet-5-5) from: PY02_harbor_bulletin_2026-08.md, PY02_harbor_provider_manual.md
+# Review before copying into payers/.
+rules:
+  # D05: source: "Harbor checks every claim against its claims history and denies duplicates."
+  - duplicate
+  # D07: source: "Claims must reference the member's current Harbor authorization for the service billed."
+  - auth_required
+  # D08: source: "Claims must reference the member's current Harbor authorization for the service billed."
+  - auth_valid
+  # D04: source: "To support the state's weekend care differential, from dates of service on **1 September 2026**, personal care (T1019) delivered on a **Saturday or Sunday** must be billed with modifier **U3** instead of U2."
+  - modifier: {service_code: T1019, weekday: U2, weekend: [[null, U2], [2026-09-01, U3]]}
+  # D01: source: "Harbor pays only for care supported by a verified EVV visit on the date of service for the same member and service."
+  - evv_required
+  # D09: source: "Only complete 15-minute increments of verified time may be billed."
+  - evv_units: {rounding: floor}
+  # D02: source: "Units are drawn down as claims are paid; claims above the remaining balance are denied."
+  - auth_balance
+  # D06: source: "A member may receive no more than **32 units per day** across all HCBS services combined."
+  - daily_max: {units: 32}
+agency_overrides: {}

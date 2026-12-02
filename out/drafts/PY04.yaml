@@ -1,0 +1,28 @@
+payer_id: PY04
+aliases: [Bramblewood Health Partners, Bramblewood]
+# Drafted by Claude (claude-sonnet-5-5) from: PY04_bramblewood_provider_manual.md
+# Review before copying into payers/.
+rules:
+  # D05: source: "Claims that duplicate a claim already received are denied."
+  - duplicate
+  # D07: source: "An active Bramblewood authorization number must appear on every claim, and it must match the member, the service and the date of service."
+  - auth_required
+  # D08: source: "An active Bramblewood authorization number must appear on every claim, and it must match the member, the service and the date of service."
+  - auth_valid
+  # D03: source: "Claims must be received within **90 calendar days** of the date of service."
+  - timely_filing: {days: 90}
+  # D04: source: "Respite care (T1005) must always be billed with modifier **TU**."
+  - modifier: {service_code: T1005, weekday: TU, weekend: TU}
+  # D01: source: "Every billed date of service must be supported by a verified EVV visit for the same member and service."
+  - evv_required
+  # D09: source: "A remaining 8 minutes or more after the last full unit may be billed as one further unit."
+  - evv_units: {rounding: eight_minute}
+  # D02: source: "Paid units are drawn down from the authorization, and claims above the remaining balance are denied."
+  - auth_balance
+  # D06: source: "A member may receive no more than **24 units per day** across all services combined."
+  - daily_max: {units: 24}
+  # NEW RULE (needs code): D11 - Member's paid units in the calendar week (Monday to Sunday) across all services plus this claim exceed 160 units.. Source: "Claims that would take the member's paid total for the week above 160 units are denied."
+  - weekly_max: {units: 160, week_start: monday}
+  # NEW RULE (needs code): D12 - Attendant care S5125 and respite care T1005 billed for the same member on the same date of service; the second claim is denied.. Source: "Attendant care (S5125) and respite care (T1005) may not both be billed for the same member on the same date of service."
+  - mutually_exclusive_services: {service_codes: [S5125, T1005]}
+agency_overrides: {}

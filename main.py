@@ -1,8 +1,12 @@
-"""python main.py validate | check [--payer PY01]
+"""python main.py validate | check [--payer PY01] | draft [PY02] [--force]
 
 validate  print match rates per payer, per-code precision/recall and the
           predicted-vs-actual table; write out/mismatches.csv
 check     write out/predictions.csv
+draft     ask Claude to draft payer YAML from manuals/*.md into out/drafts/
+          (one call per payer; skips drafts newer than their manuals unless --force).
+          Use --force after changing rules.py or the prompt: the skip check only
+          looks at the manuals' timestamps.
 """
 import argparse
 from pathlib import Path
@@ -17,9 +21,22 @@ OUT_DIR = Path(__file__).resolve().parent / "out"
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["validate", "check"])
+    parser.add_argument("command", choices=["validate", "check", "draft"])
+    parser.add_argument("target", nargs="?", help="draft only: one payer, e.g. PY02")
     parser.add_argument("--payer", help="only apply this payer's rules, e.g. PY01")
+    parser.add_argument("--force", action="store_true", help="draft only: redo up-to-date drafts (needed after changing rules.py or the prompt)")
     args = parser.parse_args()
+
+    if args.command == "draft":
+        from claims.author import draft_all  # only the draft command needs the API client
+        try:
+            for line in draft_all(args.target or args.payer, force=args.force):
+                print(line)
+        except (RuntimeError, ValueError) as e:
+            parser.exit(1, f"error: {e}\n")
+        return
+    if args.target:
+        parser.error(f"unexpected argument {args.target!r} for {args.command}")
 
     payers = load_payers(PAYERS_DIR)
     if args.payer:

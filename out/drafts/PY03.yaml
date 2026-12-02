@@ -1,0 +1,20 @@
+payer_id: PY03
+aliases: [Summit Care Partners, Summit]
+# Drafted by Claude (claude-sonnet-5-5) from: PY03_summit_provider_manual.md
+# Review before copying into payers/.
+rules:
+  # D05: source: "Duplicate submissions are denied."
+  - duplicate
+  # D07: source: "A Summit authorization number is mandatory on every claim."
+  - auth_required
+  # D08: source: "The authorization must be for the member and service billed and cover the date of service."
+  - auth_valid
+  # D03: source: "Claims must be received within 60 calendar days of the date of service."
+  - timely_filing: {days: 60}
+  # D01: source: "Summit requires a verified EVV record for each billed date of service, member and service."
+  - evv_required
+  # D09: source: "Bill in 15-minute units of verified time; partial units are not billable, and units above verified time will be denied."
+  - evv_units: {rounding: floor}
+  # D02: source: "Paid units are deducted from the authorization; claims exceeding the balance will be denied."
+  - auth_balance
+agency_overrides: {}

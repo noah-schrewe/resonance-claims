@@ -1,0 +1,20 @@
+payer_id: PY01
+aliases: [Northwind Health Plan, Northwind]
+# Drafted by Claude (claude-sonnet-5-5) from: PY01_northwind_bulletin_2026-07.md, PY01_northwind_provider_manual.md
+# Review before copying into payers/.
+rules:
+  # D05: source: "Northwind denies any claim that duplicates one already received."
+  - duplicate
+  # D03: source: "Claims must be received within 30 calendar days of the date of service."
+  - timely_filing: {days: [[null, 30], [2026-08-01, 45]]}
+  # D07: source: "Every claim must carry the Northwind prior authorization number covering the member, service and date of service."
+  - auth_required
+  # D08: source: "Every claim must carry the Northwind prior authorization number covering the member, service and date of service."
+  - auth_valid
+  # D01: source: "All personal care (T1019), respite (T1005) and attendant care (S5125) services must be supported by a verified EVV record for the member, service and date of service."
+  - evv_required
+  # D09: source: "Units billed above what the verified EVV time supports will be denied."
+  - evv_units: {rounding: eight_minute}
+  # D02: source: "Claims that exceed the units remaining on the authorization will be denied."
+  - auth_balance
+agency_overrides: {}
