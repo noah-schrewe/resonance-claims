@@ -8,16 +8,18 @@ Build Northwind (PY01) first. Harbor (PY02) and Summit (PY03) come later and sho
 
 ```
 claims-checker/
-  main.py              # python main.py validate | check [--payer PY01]
+  main.py              # python main.py validate | check [--payer PY01] | draft MANUAL... --payer-id PY04
   data/                # the data pack, read-only
   payers/
     PY01.yaml          # payer aliases + ordered rule list with settings
+    drafts/            # Claude-drafted payer YAMLs awaiting review (never loaded)
   claims/
     load.py            # read and clean the CSVs, build state lookups
     registry.py        # RULES dict, @rule decorator, ROUNDING table, in_force(), load_payer(), load_payers()
     rules.py           # shared rule library, one function per rule
     checker.py         # run() replays claims in order; check_claim() predicts; update_state() updates state
     report.py          # match rate vs history, predictions.csv
+    draft.py           # the only AI code: drafts a payer YAML from provider manuals with Claude
   tests/
     test_rules.py      # edge cases per rule, update_state
     test_checker.py    # check_claim and run (ordering, duplicates, replacements, no_rules)
@@ -74,11 +76,12 @@ PY02 has no `timely_filing`. Both use `floor` rounding for `evv_units`.
 
 - `python main.py validate` — run on history, print match rate (status and code) overall and per payer, a predicted-vs-actual code table, and write `out/mismatches.csv`.
 - `python main.py check` — write `out/predictions.csv`.
+- `python main.py draft MANUAL [MANUAL ...] --payer-id PY04 [--out PATH] [--force]` — send the manual(s) and bulletins (.md/.txt/.pdf) to Claude and write `payers/drafts/PY04.yaml`. Claude reuses rules from `RULES` (catalogue built from the rule docstrings, so keep them stating the code and settings) and only proposes a new rule when no existing rule's settings fit. Proposed rules are written commented out at their precedence position, and specified (code, check, settings, state) under top-level `proposed_rules:`, so the draft loads with the existing rules. Review, implement any proposed rules, then move the file to `payers/`. Needs `ANTHROPIC_API_KEY` (or `CLAUDE_API` in `.env`).
 - `.venv/bin/pytest` — run tests (pytest lives in the project venv).
 
 ## Conventions
 
 - Keep it simple: pandas, PyYAML, pytest. No classes unless needed.
 - Rules must not depend on each other; shared data goes in `state`.
-- No AI calls in the checker. AI (explanations, drafting payer YAML) is a later, separate step.
+- No AI calls in the checker. AI lives only in `claims/draft.py` (drafting payer YAML).
 - Keep the API key in an environment variable, never in code.
