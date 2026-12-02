@@ -17,8 +17,10 @@ OUT_DIR = Path(__file__).resolve().parent / "out"
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["validate", "check"])
+    parser.add_argument("--payer", help="only apply this payer's rules, e.g. PY01")
     args = parser.parse_args()
-    
+
     payers = load_payers(PAYERS_DIR)
     if args.payer:
         if args.payer not in payers:
